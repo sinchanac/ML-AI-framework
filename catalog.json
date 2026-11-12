@@ -1,0 +1,24 @@
+{
+  "dataset_name": "OpenTitan selected IP structural dataset",
+  "source_policy": "Open-source RTL is read only. Measured simulation results are stored separately from campaign plans.",
+  "targets": [
+    {
+      "id": "aon_timer",
+      "rtl_dir": "external/opentitan/hw/ip/aon_timer/rtl",
+      "top_module": "aon_timer",
+      "research_role": "timeout and watchdog analysis"
+    },
+    {
+      "id": "sram_ctrl",
+      "rtl_dir": "external/opentitan/hw/ip/sram_ctrl/rtl",
+      "top_module": "sram_ctrl",
+      "research_role": "memory integrity and fault propagation analysis"
+    },
+    {
+      "id": "alert_handler",
+      "rtl_dir": "external/opentitan/hw/top_earlgrey/ip_autogen/alert_handler/rtl",
+      "top_module": "alert_handler",
+      "research_role": "alert escalation and recovery analysis"
+    }
+  ]
+}

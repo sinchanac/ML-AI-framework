@@ -1,0 +1,196 @@
+{
+  "metadata": {
+    "design_name": "OpenTitan Earl Grey selected safety analysis scope",
+    "source_repository": "https://github.com/lowRISC/opentitan",
+    "source_revision": "PIN_THIS_TO_A_REVIEWED_GIT_COMMIT",
+    "synthetic": false,
+    "purpose": "Research prototype architecture mapping only. This file is not evidence of ISO 26262 compliance.",
+    "safety_review_required": true
+  },
+  "nodes": [
+    {
+      "id": "rv_core_ibex",
+      "type": "CPU",
+      "rtl_reference": "hw/ip/rv_core_ibex",
+      "asil_target": "D",
+      "failure_modes": ["incorrect_execution", "loss_of_function"],
+      "safety_mechanisms": [
+        {
+          "code": "LOCKSTEP_COMPARATOR",
+          "category": "detection",
+          "status": "candidate",
+          "rationale": "Candidate diagnostic mechanism for divergent redundant execution; confirm implementation and coverage in the selected RTL revision.",
+          "evidence": "RTL/specification review and fault-injection evidence required"
+        },
+        {
+          "code": "ALERT_HANDLER",
+          "category": "control",
+          "status": "candidate",
+          "rationale": "Candidate escalation path after a detected processor fault.",
+          "evidence": "Connectivity and alert-response verification required"
+        }
+      ],
+      "diagnostic_coverage_claim": null,
+      "review_status": "requires_safety_engineer_review"
+    },
+    {
+      "id": "tlul_interconnect",
+      "type": "Interconnect",
+      "rtl_reference": "hw/ip/tlul",
+      "asil_target": "D",
+      "failure_modes": ["transaction_corruption", "misrouting"],
+      "safety_mechanisms": [
+        {
+          "code": "PARITY",
+          "category": "detection",
+          "status": "candidate",
+          "rationale": "Candidate integrity check for transaction/control corruption.",
+          "evidence": "RTL/specification review and fault-injection evidence required"
+        },
+        {
+          "code": "ISOLATION",
+          "category": "mitigation",
+          "status": "candidate",
+          "rationale": "Candidate containment mechanism for an affected interface.",
+          "evidence": "Architecture review required"
+        }
+      ],
+      "diagnostic_coverage_claim": null,
+      "review_status": "requires_safety_engineer_review"
+    },
+    {
+      "id": "sram_ctrl_main",
+      "type": "Memory_Controller",
+      "rtl_reference": "hw/ip/sram_ctrl",
+      "asil_target": "D",
+      "failure_modes": ["data_corruption", "access_failure"],
+      "safety_mechanisms": [
+        {
+          "code": "ECC",
+          "category": "detection",
+          "status": "candidate",
+          "rationale": "Candidate protection for memory data corruption.",
+          "evidence": "ECC configuration review and fault-injection evidence required"
+        },
+        {
+          "code": "ALERT_HANDLER",
+          "category": "control",
+          "status": "candidate",
+          "rationale": "Candidate route for escalation of uncorrectable events.",
+          "evidence": "Alert connectivity verification required"
+        }
+      ],
+      "diagnostic_coverage_claim": null,
+      "review_status": "requires_safety_engineer_review"
+    },
+    {
+      "id": "aon_timer",
+      "type": "Timer_Watchdog",
+      "rtl_reference": "hw/ip/aon_timer",
+      "asil_target": "C",
+      "failure_modes": ["timeout_failure", "clock_stall"],
+      "safety_mechanisms": [
+        {
+          "code": "WATCHDOG",
+          "category": "detection",
+          "status": "candidate",
+          "rationale": "Candidate detection of missed service or timeout behavior.",
+          "evidence": "Watchdog test and fault-injection evidence required"
+        },
+        {
+          "code": "RESET",
+          "category": "mitigation",
+          "status": "candidate",
+          "rationale": "Candidate controlled response after watchdog escalation.",
+          "evidence": "Reset-sequence verification required"
+        }
+      ],
+      "diagnostic_coverage_claim": null,
+      "review_status": "requires_safety_engineer_review"
+    },
+    {
+      "id": "alert_handler",
+      "type": "Fault_Manager",
+      "rtl_reference": "hw/ip/alert_handler",
+      "asil_target": "D",
+      "failure_modes": ["missed_alert", "incorrect_escalation"],
+      "safety_mechanisms": [
+        {
+          "code": "ALERT_HANDLER",
+          "category": "control",
+          "status": "candidate",
+          "rationale": "Candidate central control and escalation component.",
+          "evidence": "Alert escalation scenario verification required"
+        },
+        {
+          "code": "SAFE_STATE",
+          "category": "mitigation",
+          "status": "candidate",
+          "rationale": "Candidate constrained response after severe escalation.",
+          "evidence": "System safety concept review required"
+        }
+      ],
+      "diagnostic_coverage_claim": null,
+      "review_status": "requires_safety_engineer_review"
+    },
+    {
+      "id": "rstmgr",
+      "type": "Reset_Manager",
+      "rtl_reference": "hw/ip/rstmgr",
+      "asil_target": "D",
+      "failure_modes": ["reset_failure", "unsafe_recovery"],
+      "safety_mechanisms": [
+        {
+          "code": "RESET",
+          "category": "mitigation",
+          "status": "candidate",
+          "rationale": "Candidate mechanism to establish a controlled reset state.",
+          "evidence": "Reset-tree analysis and simulation evidence required"
+        },
+        {
+          "code": "ERROR_LOGGER",
+          "category": "control",
+          "status": "candidate",
+          "rationale": "Candidate traceability mechanism for reset-cause events.",
+          "evidence": "Register/firmware integration review required"
+        }
+      ],
+      "diagnostic_coverage_claim": null,
+      "review_status": "requires_safety_engineer_review"
+    },
+    {
+      "id": "pwrmgr",
+      "type": "Power_Manager",
+      "rtl_reference": "hw/ip/pwrmgr",
+      "asil_target": "C",
+      "failure_modes": ["power_state_failure", "unexpected_shutdown"],
+      "safety_mechanisms": [
+        {
+          "code": "VOLTAGE_MONITOR",
+          "category": "detection",
+          "status": "candidate",
+          "rationale": "Candidate detection of power-related fault conditions.",
+          "evidence": "Power-control specification and simulation evidence required"
+        },
+        {
+          "code": "SAFE_STATE",
+          "category": "mitigation",
+          "status": "candidate",
+          "rationale": "Candidate controlled state during a power-management fault.",
+          "evidence": "System safety concept review required"
+        }
+      ],
+      "diagnostic_coverage_claim": null,
+      "review_status": "requires_safety_engineer_review"
+    }
+  ],
+  "edges": [
+    {"source": "rv_core_ibex", "target": "tlul_interconnect", "type": "transaction_dependency", "weight": 1.0},
+    {"source": "tlul_interconnect", "target": "sram_ctrl_main", "type": "data_path", "weight": 1.0},
+    {"source": "rv_core_ibex", "target": "aon_timer", "type": "watchdog_service", "weight": 0.9},
+    {"source": "aon_timer", "target": "alert_handler", "type": "timeout_alert", "weight": 1.0},
+    {"source": "sram_ctrl_main", "target": "alert_handler", "type": "uncorrectable_error_alert", "weight": 1.0},
+    {"source": "alert_handler", "target": "rstmgr", "type": "escalation_response", "weight": 1.0},
+    {"source": "pwrmgr", "target": "rstmgr", "type": "power_reset_dependency", "weight": 0.8}
+  ]
+}

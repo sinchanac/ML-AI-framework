@@ -1,0 +1,32 @@
+{
+  "name": "Cross-design graph-aware RTL safety-analysis workflow",
+  "scope": "Research prototype for prioritising controlled RTL safety-analysis work. It is not an ISO 26262 compliance, diagnostic-coverage, or certification claim.",
+  "sources": {
+    "opentitan": {
+      "repository": "https://github.com/lowRISC/opentitan",
+      "local_path": "external/opentitan",
+      "role": "Safety-IP structural corpus and controlled Verilator campaign"
+    },
+    "ibex": {
+      "repository": "https://github.com/lowRISC/ibex",
+      "local_path": "external/ibex",
+      "pinned_commit": "626034d7557ab85a6d989b13011b44296bad26fa",
+      "role": "SystemVerilog CPU corpus for the cross-design workflow"
+    }
+  },
+  "targets": [
+    {"id": "aon_timer", "design_family": "opentitan", "source": "external/opentitan/hw/ip/aon_timer/rtl", "top_module": "aon_timer", "criticality": 0.75, "faults": ["threshold_offset", "counter_stuck", "reset_timing"], "measurement_state": "MEASURED_EXISTING"},
+    {"id": "sram_ctrl", "design_family": "opentitan", "source": "external/opentitan/hw/ip/sram_ctrl/rtl", "top_module": "sram_ctrl", "criticality": 0.95, "faults": ["data_bit_flip", "integrity_bit_flip", "reset_during_operation"], "measurement_state": "MEASURED_EXISTING"},
+    {"id": "alert_handler", "design_family": "opentitan", "source": "external/opentitan/hw/top_earlgrey/ip_autogen/alert_handler/rtl", "top_module": "alert_handler", "criticality": 1.0, "faults": ["alert_pulse", "escalation_delay", "ack_timing"], "measurement_state": "MEASURED_EXISTING"},
+    {"id": "ibex_alu", "design_family": "ibex", "source_files": ["external/ibex/rtl/ibex_alu.sv"], "top_module": "ibex_alu", "criticality": 0.90, "faults": ["operand_a_bit_flip", "operator_corruption", "result_bit_flip"], "measurement_state": "IBEX_ALU_VERILATOR_EXECUTION"},
+    {"id": "ibex_cs_registers", "design_family": "ibex", "source_files": ["external/ibex/rtl/ibex_cs_registers.sv"], "top_module": "ibex_cs_registers", "criticality": 0.90, "faults": ["csr_state_corruption", "exception_masking", "interrupt_ack_delay"], "measurement_state": "IBEX_CSR_VERILATOR_EXECUTION"},
+    {"id": "ibex_load_store_unit", "design_family": "ibex", "source_files": ["external/ibex/rtl/ibex_load_store_unit.sv"], "top_module": "ibex_load_store_unit", "criticality": 0.95, "faults": ["load_data_corruption", "bus_error_masking", "request_stall"], "measurement_state": "IBEX_LSU_VERILATOR_EXECUTION"}
+  ],
+  "priority_weights": {
+    "criticality": 0.25,
+    "connectivity": 0.20,
+    "propagation_impact": 0.20,
+    "analysis_complexity": 0.15,
+    "ml_impact": 0.20
+  }
+}

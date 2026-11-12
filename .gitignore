@@ -1,0 +1,30 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.DS_Store
+outputs/
+data/synthetic_soc.json
+*.joblib
+external/
+
+# Local environments, caches and generated build products
+.venv/
+.conda/
+.matplotlib/
+.codex-finalizer/
+coverage.dat
+rtl_cad/build/
+rtl_cad/results/
+rtl_cad/dataset/
+rtl_cad/dataset/final/raw/
+rtl_cad/dataset/final/processed/
+rtl_cad/docs/.pptx_build/
+rtl_cad/docs/.codex-finalizer/
+rtl_cad/docs/node_modules/
+
+# Large presentation and report exports remain local; Markdown guides and source
+# scripts are retained in the repository.
+rtl_cad/docs/*.pptx
+rtl_cad/docs/*.pdf
+rtl_cad/docs/*.docx
+rtl_cad/RTL_CAD_ML_Portable_Execution_Package.zip

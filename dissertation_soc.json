@@ -1,0 +1,47 @@
+{
+  "metadata": {
+    "design_name": "Hierarchical OpenTitan inspired automotive safety research model",
+    "source_repository": "https://github.com/lowRISC/opentitan",
+    "source_revision": "PIN_TO_REVIEWED_OPEN_TITAN_COMMIT",
+    "purpose": "Research prototype only. Candidate mechanisms and paths require engineering review.",
+    "not_iso26262_certification_evidence": true,
+    "coverage_value_policy": "All coverage values are synthetic demonstration assumptions for flow visualisation, not measured diagnostic coverage."
+  },
+  "nodes": [
+    {"id":"soc","level":"soc","parent":null,"type":"SoC","asil":"D","failure_modes":[],"diagnostic_coverage":0.85,"coverage_source":"SYNTHETIC_DEMO"},
+    {"id":"compute_subsystem","level":"subsystem","parent":"soc","type":"Compute","asil":"D","failure_modes":[],"diagnostic_coverage":0.88,"coverage_source":"SYNTHETIC_DEMO"},
+    {"id":"memory_subsystem","level":"subsystem","parent":"soc","type":"Memory","asil":"D","failure_modes":[],"diagnostic_coverage":0.90,"coverage_source":"SYNTHETIC_DEMO"},
+    {"id":"safety_subsystem","level":"subsystem","parent":"soc","type":"Safety_Control","asil":"D","failure_modes":[],"diagnostic_coverage":0.93,"coverage_source":"SYNTHETIC_DEMO"},
+    {"id":"power_subsystem","level":"subsystem","parent":"soc","type":"Power","asil":"C","failure_modes":[],"diagnostic_coverage":0.82,"coverage_source":"SYNTHETIC_DEMO"},
+    {"id":"rv_core_ibex","level":"unit","parent":"compute_subsystem","type":"CPU","asil":"D","rtl_reference":"hw/ip/rv_core_ibex","failure_modes":["execution_divergence","loss_of_function"],"diagnostic_coverage":0.90,"coverage_source":"SYNTHETIC_DEMO"},
+    {"id":"lockstep_comparator","level":"unit","parent":"compute_subsystem","type":"Comparator","asil":"D","rtl_reference":"candidate_external_monitor","failure_modes":["comparison_failure"],"diagnostic_coverage":0.95,"coverage_source":"SYNTHETIC_DEMO"},
+    {"id":"tlul_interconnect","level":"unit","parent":"soc","type":"Interconnect","asil":"D","rtl_reference":"hw/ip/tlul","failure_modes":["transaction_corruption","misrouting"],"diagnostic_coverage":0.84,"coverage_source":"SYNTHETIC_DEMO"},
+    {"id":"sram_ctrl_main","level":"unit","parent":"memory_subsystem","type":"Memory_Controller","asil":"D","rtl_reference":"hw/ip/sram_ctrl","failure_modes":["data_corruption","access_failure"],"diagnostic_coverage":0.88,"coverage_source":"SYNTHETIC_DEMO"},
+    {"id":"ecc_decoder","level":"unit","parent":"memory_subsystem","type":"ECC_Decoder","asil":"D","rtl_reference":"candidate_sram_ecc_logic","failure_modes":["uncorrectable_data_error"],"diagnostic_coverage":0.94,"coverage_source":"SYNTHETIC_DEMO"},
+    {"id":"aon_timer","level":"unit","parent":"safety_subsystem","type":"Timer_Watchdog","asil":"C","rtl_reference":"hw/ip/aon_timer","failure_modes":["watchdog_timeout","clock_stall"],"diagnostic_coverage":0.87,"coverage_source":"SYNTHETIC_DEMO"},
+    {"id":"alert_handler","level":"unit","parent":"safety_subsystem","type":"Fault_Manager","asil":"D","rtl_reference":"hw/ip/alert_handler","failure_modes":["missed_alert","incorrect_escalation"],"diagnostic_coverage":0.92,"coverage_source":"SYNTHETIC_DEMO"},
+    {"id":"rstmgr","level":"unit","parent":"safety_subsystem","type":"Reset_Manager","asil":"D","rtl_reference":"hw/ip/rstmgr","failure_modes":["reset_failure"],"diagnostic_coverage":0.98,"coverage_source":"SYNTHETIC_DEMO"},
+    {"id":"pwrmgr","level":"unit","parent":"power_subsystem","type":"Power_Manager","asil":"C","rtl_reference":"hw/ip/pwrmgr","failure_modes":["power_state_failure"],"diagnostic_coverage":0.81,"coverage_source":"SYNTHETIC_DEMO"}
+  ],
+  "edges": [
+    {"source":"soc","target":"compute_subsystem","relationship":"contains","triggers":["*"],"effect_at_target":"contained"},
+    {"source":"soc","target":"memory_subsystem","relationship":"contains","triggers":["*"],"effect_at_target":"contained"},
+    {"source":"soc","target":"safety_subsystem","relationship":"contains","triggers":["*"],"effect_at_target":"contained"},
+    {"source":"soc","target":"power_subsystem","relationship":"contains","triggers":["*"],"effect_at_target":"contained"},
+    {"source":"rv_core_ibex","target":"lockstep_comparator","relationship":"execution_compare","triggers":["execution_divergence"],"effect_at_target":"processor_divergence_detected"},
+    {"source":"lockstep_comparator","target":"alert_handler","relationship":"processor_fault_alert","triggers":["processor_divergence_detected"],"effect_at_target":"processor_fault_alert"},
+    {"source":"ecc_decoder","target":"sram_ctrl_main","relationship":"ecc_error_report","triggers":["uncorrectable_data_error"],"effect_at_target":"uncorrectable_memory_error"},
+    {"source":"sram_ctrl_main","target":"alert_handler","relationship":"memory_fault_alert","triggers":["uncorrectable_memory_error"],"effect_at_target":"memory_fault_alert"},
+    {"source":"aon_timer","target":"alert_handler","relationship":"watchdog_alert","triggers":["watchdog_timeout"],"effect_at_target":"watchdog_fault_alert"},
+    {"source":"tlul_interconnect","target":"alert_handler","relationship":"interconnect_fault_alert","triggers":["transaction_corruption","misrouting"],"effect_at_target":"interconnect_fault_alert"},
+    {"source":"alert_handler","target":"rstmgr","relationship":"fault_escalation","triggers":["processor_fault_alert","memory_fault_alert","watchdog_fault_alert","interconnect_fault_alert"],"effect_at_target":"reset_request"},
+    {"source":"pwrmgr","target":"rstmgr","relationship":"power_reset_request","triggers":["power_state_failure"],"effect_at_target":"reset_request"}
+  ],
+  "scenarios": [
+    {"id":"S1_MEMORY_ECC","root":"ecc_decoder","failure_mode":"uncorrectable_data_error","expected_nodes":["ecc_decoder","sram_ctrl_main","alert_handler","rstmgr"],"expected_terminal":"rstmgr","mechanism":"ECC"},
+    {"id":"S2_CPU_DIVERGENCE","root":"rv_core_ibex","failure_mode":"execution_divergence","expected_nodes":["rv_core_ibex","lockstep_comparator","alert_handler","rstmgr"],"expected_terminal":"rstmgr","mechanism":"LOCKSTEP_COMPARATOR"},
+    {"id":"S3_WATCHDOG","root":"aon_timer","failure_mode":"watchdog_timeout","expected_nodes":["aon_timer","alert_handler","rstmgr"],"expected_terminal":"rstmgr","mechanism":"WATCHDOG"},
+    {"id":"S4_INTERCONNECT","root":"tlul_interconnect","failure_mode":"transaction_corruption","expected_nodes":["tlul_interconnect","alert_handler","rstmgr"],"expected_terminal":"rstmgr","mechanism":"PARITY"},
+    {"id":"S5_POWER","root":"pwrmgr","failure_mode":"power_state_failure","expected_nodes":["pwrmgr","rstmgr"],"expected_terminal":"rstmgr","mechanism":"VOLTAGE_MONITOR"}
+  ]
+}

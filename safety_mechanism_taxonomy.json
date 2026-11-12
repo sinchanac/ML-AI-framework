@@ -1,0 +1,13 @@
+{
+  "scope": "Approved candidate mechanisms for a controlled ISO 26262-aligned research workflow. This taxonomy is not a compliance, ASIL, diagnostic-coverage, or certification claim.",
+  "mechanisms": [
+    {"id": "ecc_or_parity", "applies_to": ["sram_ctrl", "ibex_load_store_unit"], "faults": ["data_bit_flip", "integrity_bit_flip", "load_data_corruption"], "purpose": "Detect or correct memory and load-data corruption."},
+    {"id": "memory_integrity_monitor", "applies_to": ["sram_ctrl", "ibex_load_store_unit"], "faults": ["integrity_bit_flip", "bus_error_masking"], "purpose": "Detect a missing or inconsistent memory-integrity indication."},
+    {"id": "watchdog_timeout_monitor", "applies_to": ["aon_timer", "ibex_load_store_unit"], "faults": ["threshold_offset", "counter_stuck", "reset_timing", "request_stall"], "purpose": "Detect missing, late or stalled progress."},
+    {"id": "execution_result_monitor", "applies_to": ["ibex_alu"], "faults": ["operand_a_bit_flip", "operator_corruption", "result_bit_flip"], "purpose": "Compare execution results against an independent check or redundant calculation."},
+    {"id": "lockstep_or_redundant_execution", "applies_to": ["ibex_alu", "ibex_cs_registers"], "faults": ["operand_a_bit_flip", "operator_corruption", "result_bit_flip", "csr_state_corruption", "exception_masking"], "purpose": "Detect divergent execution or control-state behaviour."},
+    {"id": "csr_access_control_monitor", "applies_to": ["ibex_cs_registers"], "faults": ["csr_state_corruption", "exception_masking", "interrupt_ack_delay"], "purpose": "Monitor privileged control-state updates and exception/interrupt handling."},
+    {"id": "alert_integrity_monitor", "applies_to": ["alert_handler"], "faults": ["alert_pulse", "escalation_delay", "ack_timing"], "purpose": "Monitor alert delivery, acknowledgement and escalation integrity."},
+    {"id": "safe_state_reaction_review", "applies_to": ["aon_timer", "sram_ctrl", "alert_handler", "ibex_alu", "ibex_load_store_unit", "ibex_cs_registers"], "faults": [], "purpose": "Review the controlled reaction path after a high-impact scenario."}
+  ]
+}

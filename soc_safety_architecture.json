@@ -1,0 +1,28 @@
+{
+  "name": "Controlled bottom-up SoC safety research architecture",
+  "scope": "Declared controlled safety architecture. Edges are not an extracted OpenTitan or Ibex full-SoC netlist; the graph documents the safety-analysis assumptions used for prioritisation.",
+  "nodes": [
+    {"id": "automotive_soc", "kind": "soc", "role": "conceptual SoC boundary"},
+    {"id": "compute_subsystem", "kind": "subsystem", "role": "processor and execution functions"},
+    {"id": "memory_subsystem", "kind": "subsystem", "role": "memory integrity functions"},
+    {"id": "timing_subsystem", "kind": "subsystem", "role": "timeout and watchdog functions"},
+    {"id": "safety_subsystem", "kind": "subsystem", "role": "fault aggregation and reaction functions"},
+    {"id": "aon_timer", "kind": "rtl_target", "parent": "timing_subsystem", "role": "timeout and watchdog analysis"},
+    {"id": "sram_ctrl", "kind": "rtl_target", "parent": "memory_subsystem", "role": "memory-integrity analysis"},
+    {"id": "alert_handler", "kind": "rtl_target", "parent": "safety_subsystem", "role": "alert aggregation and escalation analysis"},
+    {"id": "ibex_cs_registers", "kind": "rtl_target", "parent": "compute_subsystem", "role": "exception, CSR and interrupt-control analysis"},
+    {"id": "ibex_load_store_unit", "kind": "rtl_target", "parent": "compute_subsystem", "role": "load/store and bus-error analysis"},
+    {"id": "ibex_alu", "kind": "rtl_target", "parent": "compute_subsystem", "role": "execution-datapath integrity analysis"},
+    {"id": "ibex_fault_monitor", "kind": "conceptual_safety_node", "parent": "safety_subsystem", "role": "controlled CPU fault-detection boundary"},
+    {"id": "safe_state_controller", "kind": "conceptual_safety_node", "parent": "safety_subsystem", "role": "controlled safe-state reaction endpoint"}
+  ],
+  "edges": [
+    {"source": "aon_timer", "target": "alert_handler", "relation": "alert", "provenance": "existing_controlled_harness_mapping"},
+    {"source": "sram_ctrl", "target": "alert_handler", "relation": "alert", "provenance": "existing_controlled_harness_mapping"},
+    {"source": "ibex_cs_registers", "target": "ibex_fault_monitor", "relation": "exception_or_interrupt_detection", "provenance": "declared_controlled_integration_mapping"},
+    {"source": "ibex_load_store_unit", "target": "ibex_fault_monitor", "relation": "bus_or_integrity_detection", "provenance": "declared_controlled_integration_mapping"},
+    {"source": "ibex_alu", "target": "ibex_fault_monitor", "relation": "execution_result_detection", "provenance": "declared_controlled_integration_mapping"},
+    {"source": "ibex_fault_monitor", "target": "alert_handler", "relation": "cpu_fault_alert", "provenance": "declared_controlled_integration_mapping"},
+    {"source": "alert_handler", "target": "safe_state_controller", "relation": "reset_or_safe_state", "provenance": "existing_controlled_harness_mapping"}
+  ]
+}
